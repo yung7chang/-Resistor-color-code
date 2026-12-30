@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>色碼電阻辨識互動教學｜國中生活科技</title>
+<style>
+  :root {
+    --bg: #F0F7FF;
+    --bg-deep: #E0F2FE;
+    --card: #FFFFFF;
+    --primary: #0284C7;
+    --primary-dark: #0369A1;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #BAE6FD;
+    --ok-bg: #DCFCE7;
+    --ok-border: #16A34A;
+    --ok-text: #14532D;
+    --err-bg: #FEE2E2;
+    --err-border: #DC2626;
+    --err-text: #7F1D1D;
+    --shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
+    --radius: 20px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* 頂部導覽列 */
+  header {
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+
+  .header-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 20px 10px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0EA5E9, #0369A1);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .offline-pill {
+    background: var(--bg-deep);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    border: 2px solid transparent;
+    background: #EFF6FF;
+    color: #1E3A8A;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { background: #DBEAFE; }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+  }
+
+  /* 主內容區 */
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+  }
+
+  .tab-panel {
+    display: none;
+    animation: fadeUp 0.28s ease;
+  }
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 1.55rem;
+    color: var(--text);
+  }
+
+  .card p.lead {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 960px) {
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .type-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .type-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .type-header h3 {
+    margin: 0;
+    font-size: 1.32rem;
+    color: var(--text);
+  }
+
+  .badge {
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-deep);
+    color: var(--primary-dark);
+    border: 1px solid var(--border);
+  }
+
+  .svg-box {
+    background: #F8FBFF;
+    border: 1.5px solid #DCEEFF;
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .tip-box {
+    background: #FFFBEB;
+    border: 2px solid #FCD34D;
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-top: 22px;
+  }
+  .tip-box h3 {
+    margin: 0 0 6px;
+    color: #92400E;
+    font-size: 1.2rem;
+  }
+  .tip-box p {
+    margin: 0;
+    color: #78350F;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  /* 色碼對照表 */
+  .table-wrap {
+    overflow-x: auto;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    background: #fff;
+  }
+
+  table.color-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+    font-size: 1.06rem;
+  }
+  table.color-table th,
+  table.color-table td {
+    padding: 13px 16px;
+    text-align: center;
+    border-bottom: 1px solid #E2EFFF;
+  }
+  table.color-table th {
+    background: #E0F2FE;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 1.08rem;
+  }
+  table.color-table tr:last-child td { border-bottom: none; }
+
+  .swatch-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    min-width: 105px;
+    justify-content: flex-start;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 2px solid rgba(15, 23, 42, 0.25);
+    flex-shrink: 0;
+  }
+
+  .mnemonic-box {
+    background: linear-gradient(135deg, #EFF6FF, #E0F2FE);
+    border: 2px solid #7DD3FC;
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-top: 22px;
+  }
+  .mnemonic-box h3 {
+    margin: 0 0 8px;
+    color: #0369A1;
+    font-size: 1.28rem;
+  }
+  .mnemonic-seq {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .m-chip {
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    border: 1.5px solid rgba(15, 23, 42, 0.2);
+  }
+
+  /* Tab 3 互動計算機 */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .preset-label {
+    font-weight: 800;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .preset-btn {
+    border: 2px solid #7DD3FC;
+    background: #F0F9FF;
+    color: #0369A1;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .preset-btn:hover {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .calc-selectors {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 20px 0;
+  }
+  @media (max-width: 900px) {
+    .calc-selectors { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .calc-selectors { grid-template-columns: 1fr; }
+  }
+
+  .sel-group {
+    background: #F8FBFF;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .sel-group label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .sel-group select {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 2px solid #93C5FD;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+  }
+  @media (max-width: 860px) {
+    .steps-grid { grid-template-columns: 1fr; }
+  }
+
+  .step-card {
+    background: #F8FBFF;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .step-num {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .final-result {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #0284C7, #0369A1);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px 26px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.28);
+  }
+  .final-result .label {
+    font-size: 1rem;
+    opacity: 0.9;
+    font-weight: 700;
+  }
+  .final-result .value {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    margin-top: 4px;
+  }
+
+  /* Tab 4 隨機測驗 */
+  .quiz-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .action-btn {
+    border: none;
+    font-family: inherit;
+    font-size: 1.08rem;
+    font-weight: 800;
+    padding: 13px 24px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+  }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn.primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .action-btn.primary:hover { background: var(--primary-dark); }
+  .action-btn.secondary {
+    background: #EFF6FF;
+    color: var(--primary-dark);
+    border: 2px solid #7DD3FC;
+    box-shadow: none;
+  }
+
+  .score-pill {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    background: var(--bg-deep);
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .q-title {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  @media (max-width: 680px) {
+    .opt-grid { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    border: 2px solid #CBD5E1;
+    background: #F8FAFC;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1.12rem;
+    font-weight: 700;
+    padding: 15px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #EFF6FF;
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: #E0F2FE;
+    color: #0369A1;
+  }
+  .opt-btn.correct {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+  .opt-btn.wrong {
+    border-color: var(--err-border);
+    background: var(--err-bg);
+    color: var(--err-text);
+  }
+
+  .explain-box {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 1.04rem;
+    font-weight: 700;
+  }
+  .explain-box.show { display: block; }
+  .explain-box.ok {
+    background: var(--ok-bg);
+    border: 1.5px solid var(--ok-border);
+    color: var(--ok-text);
+  }
+  .explain-box.err {
+    background: var(--err-bg);
+    border: 1.5px solid var(--err-border);
+    color: var(--err-text);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-wrap">
+    <div class="title-row">
+      <div class="brand">
+        <div class="brand-badge">Ω</div>
+        <div>
+          <h1>色碼電阻辨識互動教學</h1>
+          <p class="subtitle">國中九年級生活科技互動教材｜100% 離線單檔版（適用投影機・電子白板・iPad）</p>
+        </div>
+      </div>
+      <span class="offline-pill">極簡淺藍高對比版</span>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="intro">① 認識色碼電阻與種類</button>
+      <button class="tab-btn" data-tab="chart">② 色環意義與色碼對照</button>
+      <button class="tab-btn" data-tab="calc">③ 四環電阻計算教學</button>
+      <button class="tab-btn" data-tab="quiz">④ 隨堂挑戰測驗（3題隨機）</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== 分頁 1：認識色碼電阻與種類 ==================== -->
+  <section id="intro" class="tab-panel active">
+    <div class="card">
+      <h2>🔍 為什麼電阻要畫上彩色條紋，不直接印數字？</h2>
+      <p class="lead">
+        電阻（Resistor）用來<strong>限制電流大小、保護電子零件</strong>。因為它的體積非常小（常只有米粒大小），加上外殼是圓柱形，若印上文字很容易磨損、也不易從各個角度閱讀；因此工程師統一在電阻表面塗上 360 度環繞的<strong>「色環（Color Bands）」</strong>，讓使用者從任何方向都能迅速判讀阻值。
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <!-- 四環電阻 -->
+      <article class="type-card">
+        <div class="type-header">
+          <h3>四環電阻</h3>
+          <span class="badge">最常見・教學首選</span>
+        </div>
+        <div class="svg-box" id="svg-type-4"></div>
+        <p style="margin:0; font-size:1.02rem;">
+          • <strong>前 2 環</strong>：有效數字（十位、個位）<br>
+          • <strong>第 3 環</strong>：倍數（乘上幾個 0）<br>
+          • <strong>第 4 環</strong>：誤差（常見為金 <strong>±5%</strong> 或銀 <strong>±10%</strong>）
+        </p>
+      </article>
+
+      <!-- 五環電阻 -->
+      <article class="type-card">
+        <div class="type-header">
+          <h3>五環電阻</h3>
+          <span class="badge">精密電阻（藍底）</span>
+        </div>
+        <div class="svg-box" id="svg-type-5"></div>
+        <p style="margin:0; font-size:1.02rem;">
+          • <strong>前 3 環</strong>：有效數字（百位、十位、個位）<br>
+          • <strong>第 4 環</strong>：倍數<br>
+          • <strong>第 5 環</strong>：誤差（常見為棕 <strong>±1%</strong> 或紅 <strong>±2%</strong>）
+        </p>
+      </article>
+
+      <!-- 六環電阻 -->
+      <article class="type-card">
+        <div class="type-header">
+          <h3>六環電阻</h3>
+          <span class="badge">高精密・含溫係數</span>
+        </div>
+        <div class="svg-box" id="svg-type-6"></div>
+        <p style="margin:0; font-size:1.02rem;">
+          • <strong>前 5 環</strong>：與五環電阻完全相同<br>
+          • <strong>第 6 環</strong>：<strong>溫度係數（ppm/°C）</strong>，表示溫度變化時電阻值的穩定程度。
+        </p>
+      </article>
+    </div>
+
+    <div class="tip-box">
+      <h3>🧭 小技巧：拿到電阻時，怎麼分辨從哪一邊開始讀？</h3>
+      <p>
+        ① 找「金色」或「銀色」色環：誤差環幾乎一定是金或銀，把它放在<strong>最右邊</strong>，從左邊開始讀！<br>
+        ② 若沒有金／銀色環（例如五環精密電阻）：觀察色環間距，<strong>間距較寬的那一端放右邊</strong>，間距較緊密的一端在左邊！
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 2：色環意義與色碼對照 ==================== -->
+  <section id="chart" class="tab-panel">
+    <div class="card">
+      <h2>🎨 色環意義與標準色碼對照表</h2>
+      <p class="lead">每個顏色在不同的色環位置，分別代表「數字」、「倍數（乘上多少）」或「誤差範圍」。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="color-table">
+        <thead>
+          <tr>
+            <th>顏色</th>
+            <th>代表數字</th>
+            <th>倍數（第 3 環）</th>
+            <th>誤差（第 4 環）</th>
+          </tr>
+        </thead>
+        <tbody id="chart-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="mnemonic-box">
+      <h3>💡 台灣學生必背色碼口訣</h3>
+      <p style="margin:0; font-size:1.12rem; font-weight:700; color:#0F172A;">
+        「黑、棕、紅、橙、黃、綠、藍、紫、灰、白」→ 對應 <strong>0、1、2、3、4、5、6、7、8、9</strong><br>
+        記憶秘訣：<strong>彩虹顏色（紅橙黃綠藍紫）剛好從 2 開始排！</strong>
+      </p>
+      <div class="mnemonic-seq">
+        <span class="m-chip" style="background:#111827;color:#fff;">黑 0</span>
+        <span class="m-chip" style="background:#78350F;color:#fff;">棕 1</span>
+        <span class="m-chip" style="background:#DC2626;color:#fff;">紅 2</span>
+        <span class="m-chip" style="background:#F97316;color:#fff;">橙 3</span>
+        <span class="m-chip" style="background:#EAB308;color:#0F172A;">黃 4</span>
+        <span class="m-chip" style="background:#16A34A;color:#fff;">綠 5</span>
+        <span class="m-chip" style="background:#2563EB;color:#fff;">藍 6</span>
+        <span class="m-chip" style="background:#7C3AED;color:#fff;">紫 7</span>
+        <span class="m-chip" style="background:#6B7280;color:#fff;">灰 8</span>
+        <span class="m-chip" style="background:#F8FAFC;color:#0F172A;">白 9</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 3：四環電阻計算教學 ==================== -->
+  <section id="calc" class="tab-panel">
+    <div class="card">
+      <h2>🧮 四環電阻互動計算模擬器</h2>
+      <p class="lead">點擊下方「常用範例」或自行切換各環顏色，觀察電阻外觀與阻值計算步驟！</p>
+
+      <div class="preset-bar" style="margin-top:16px;">
+        <span class="preset-label">一鍵示範範例：</span>
+        <button class="preset-btn" data-p="2,2,1,gold">220 Ω ±5%</button>
+        <button class="preset-btn" data-p="1,0,2,gold">1 kΩ ±5%</button>
+        <button class="preset-btn" data-p="4,7,2,gold">4.7 kΩ ±5%</button>
+        <button class="preset-btn" data-p="1,0,3,gold">10 kΩ ±5%</button>
+        <button class="preset-btn" data-p="2,7,3,gold">27 kΩ ±5%</button>
+      </div>
+
+      <div class="svg-box" id="calc-svg-wrap" style="padding:18px 12px;"></div>
+
+      <div class="calc-selectors">
+        <div class="sel-group">
+          <label for="sel-b1">第 1 環（十位數）</label>
+          <select id="sel-b1"></select>
+        </div>
+        <div class="sel-group">
+          <label for="sel-b2">第 2 環（個位數）</label>
+          <select id="sel-b2"></select>
+        </div>
+        <div class="sel-group">
+          <label for="sel-b3">第 3 環（倍數）</label>
+          <select id="sel-b3"></select>
+        </div>
+        <div class="sel-group">
+          <label for="sel-b4">第 4 環（誤差）</label>
+          <select id="sel-b4"></select>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">步驟 1：看第 1、2 環</span>
+          <p id="step1-text"></p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">步驟 2：看第 3 環</span>
+          <p id="step2-text"></p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">步驟 3：看第 4 環</span>
+          <p id="step3-text"></p>
+        </div>
+      </div>
+
+      <div class="final-result">
+        <div class="label">最終判讀阻值</div>
+        <div class="value" id="calc-final-val">27 kΩ ±5%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 4：隨堂挑戰測驗（3題隨機） ==================== -->
+  <section id="quiz" class="tab-panel">
+    <div class="quiz-toolbar">
+      <div>
+        <h2 style="margin:0; font-size:1.45rem;">🎯 隨堂挑戰測驗（3 題隨機四環電阻）</h2>
+        <p style="margin:2px 0 0; color:var(--muted); font-weight:600;">請觀察每題電阻的 4 道色環，選出正確的阻值與誤差！</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="score-pill" id="quiz-score">尚未批改</span>
+        <button class="action-btn primary" id="btn-submit-quiz">送出答案／批改測驗</button>
+        <button class="action-btn secondary" id="btn-new-quiz">重新出題（隨機 3 題）</button>
+      </div>
+    </div>
+
+    <div id="quiz-list"></div>
+  </section>
+
+</main>
+
+<script>
+  // ====== 色碼核心資料 ======
+  const COLORS = [
+    { key: 'black',  name: '黑', hex: '#111827', digit: 0, mult: 1,          multLabel: '×1',       tol: null },
+    { key: 'brown',  name: '棕', hex: '#78350F', digit: 1, mult: 10,         multLabel: '×10',      tol: '±1%' },
+    { key: 'red',    name: '紅', hex: '#DC2626', digit: 2, mult: 100,        multLabel: '×100',     tol: '±2%' },
+    { key: 'orange', name: '橙', hex: '#F97316', digit: 3, mult: 1000,       multLabel: '×1k',      tol: null },
+    { key: 'yellow', name: '黃', hex: '#EAB308', digit: 4, mult: 10000,      multLabel: '×10k',     tol: null },
+    { key: 'green',  name: '綠', hex: '#16A34A', digit: 5, mult: 100000,     multLabel: '×100k',    tol: '±0.5%' },
+    { key: 'blue',   name: '藍', hex: '#2563EB', digit: 6, mult: 1000000,    multLabel: '×1M',      tol: '±0.25%' },
+    { key: 'violet', name: '紫', hex: '#7C3AED', digit: 7, mult: 10000000,   multLabel: '×10M',     tol: '±0.1%' },
+    { key: 'gray',   name: '灰', hex: '#6B7280', digit: 8, mult: 100000000,  multLabel: '×100M',    tol: '±0.05%' },
+    { key: 'white',  name: '白', hex: '#F8FAFC', digit: 9, mult: 1000000000, multLabel: '×1G',      tol: null },
+    { key: 'gold',   name: '金', hex: '#D4AF37', digit: null, mult: 0.1,     multLabel: '×0.1',     tol: '±5%' },
+    { key: 'silver', name: '銀', hex: '#CBD5E1', digit: null, mult: 0.01,    multLabel: '×0.01',    tol: '±10%' }
+  ];
+
+  const byKey = Object.fromEntries(COLORS.map(c => [c.key, c]));
+
+  function formatOhms(ohms) {
+    if (ohms >= 1000000) {
+      const v = ohms / 1000000;
+      return `${Number.isInteger(v) ? v : v.toFixed(1)} MΩ`;
+    }
+    if (ohms >= 1000) {
+      const v = ohms / 1000;
+      return `${Number.isInteger(v) ? v : v.toFixed(1)} kΩ`;
+    }
+    return `${Number.isInteger(ohms) ? ohms : ohms.toFixed(1)} Ω`;
+  }
+
+  // ====== 通用寫實 SVG 電阻產生器 ======
+  function createResistorSVG(bandColors, bodyType = 'tan', showLabels = false) {
+    const bodyGradId = 'bg_' + Math.random().toString(36).slice(2, 8);
+    const bodyPalette = bodyType === 'blue'
+      ? ['#60A5FA', '#2563EB', '#1D4ED8', '#1E3A8A']
+      : ['#FDE6C4', '#EED0A2', '#D8B480', '#A47E4D'];
+
+    const count = bandColors.length;
+    let bandXs = [];
+    if (count === 4) bandXs = [155, 210, 265, 345];
+    else if (count === 5) bandXs = [140, 185, 230, 275, 352];
+    else bandXs = [132, 174, 216, 258, 304, 360];
+
+    const bandW = count === 4 ? 26 : (count === 5 ? 22 : 20);
+
+    const bandsSvg = bandColors.map((hex, i) => `
+      <rect x="${bandXs[i]}" y="42" width="${bandW}" height="96" fill="${hex}"/>
+      <rect x="${bandXs[i]}" y="46" width="${bandW}" height="18" fill="#FFFFFF" opacity="0.28"/>
+      <rect x="${bandXs[i]}" y="114" width="${bandW}" height="24" fill="#000000" opacity="0.18"/>
+    `).join('');
+
+    const labelsSvg = showLabels && count === 4 ? `
+      <text x="${bandXs[0] + bandW/2}" y="164" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">第1環</text>
+      <text x="${bandXs[1] + bandW/2}" y="164" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">第2環</text>
+      <text x="${bandXs[2] + bandW/2}" y="164" text-anchor="middle" font-size="14" font-weight="800" fill="#0284C7">倍數</text>
+      <text x="${bandXs[3] + bandW/2}" y="164" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">誤差</text>
+    ` : '';
+
+    return `
+    <svg viewBox="0 0 520 ${showLabels ? 182 : 170}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${bodyGradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${bodyPalette[0]}"/>
+          <stop offset="28%" stop-color="${bodyPalette[1]}"/>
+          <stop offset="72%" stop-color="${bodyPalette[2]}"/>
+          <stop offset="100%" stop-color="${bodyPalette[3]}"/>
+        </linearGradient>
+      </defs>
+      <!-- 金屬接腳 -->
+      <rect x="10" y="82" width="500" height="16" rx="6" fill="#94A3B8"/>
+      <rect x="10" y="85" width="500" height="5" fill="#E2E8F0" opacity="0.85"/>
+      <!-- 電阻本體 -->
+      <rect x="104" y="42" width="312" height="96" rx="34" fill="url(#${bodyGradId})" stroke="#475569" stroke-width="2"/>
+      <!-- 色環 -->
+      ${bandsSvg}
+      <!-- 高光 -->
+      <rect x="116" y="48" width="288" height="14" rx="7" fill="#FFFFFF" opacity="0.22"/>
+      ${labelsSvg}
+    </svg>`;
+  }
+
+  // ====== 1. 分頁切換 ======
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabPanels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // ====== 2. 渲染 Tab 1 種類範例 ======
+  document.getElementById('svg-type-4').innerHTML =
+    createResistorSVG(['#DC2626', '#7C3AED', '#F97316', '#D4AF37'], 'tan', false);
+  document.getElementById('svg-type-5').innerHTML =
+    createResistorSVG(['#78350F', '#111827', '#111827', '#DC2626', '#78350F'], 'blue', false);
+  document.getElementById('svg-type-6').innerHTML =
+    createResistorSVG(['#DC2626', '#7C3AED', '#111827', '#78350F', '#78350F', '#DC2626'], 'blue', false);
+
+  // ====== 3. 渲染 Tab 2 色碼對照表 ======
+  const tbody = document.getElementById('chart-tbody');
+  COLORS.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <span class="swatch-cell">
+          <span class="swatch" style="background:${c.hex};"></span>
+          <span>${c.name}</span>
+        </span>
+      </td>
+      <td><strong>${c.digit === null ? '－' : c.digit}</strong></td>
+      <td><strong>${c.multLabel}</strong></td>
+      <td><strong>${c.tol === null ? '－' : c.tol}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // ====== 4. Tab 3 互動計算機 ======
+  const selB1 = document.getElementById('sel-b1');
+  const selB2 = document.getElementById('sel-b2');
+  const selB3 = document.getElementById('sel-b3');
+  const selB4 = document.getElementById('sel-b4');
+
+  COLORS.filter(c => c.digit !== null && c.digit > 0).forEach(c => {
+    selB1.add(new Option(`${c.name}（${c.digit}）`, c.key));
+  });
+  COLORS.filter(c => c.digit !== null).forEach(c => {
+    selB2.add(new Option(`${c.name}（${c.digit}）`, c.key));
+  });
+  COLORS.forEach(c => {
+    selB3.add(new Option(`${c.name}（${c.multLabel}）`, c.key));
+  });
+  ['gold', 'silver', 'brown', 'red'].forEach(k => {
+    const c = byKey[k];
+    selB4.add(new Option(`${c.name}（${c.tol}）`, c.key));
+  });
+
+  // 預設 27 kΩ ±5%
+  selB1.value = 'red';
+  selB2.value = 'violet';
+  selB3.value = 'orange';
+  selB4.value = 'gold';
+
+  function updateCalc() {
+    const c1 = byKey[selB1.value];
+    const c2 = byKey[selB2.value];
+    const c3 = byKey[selB3.value];
+    const c4 = byKey[selB4.value];
+
+    document.getElementById('calc-svg-wrap').innerHTML =
+      createResistorSVG([c1.hex, c2.hex, c3.hex, c4.hex], 'tan', true);
+
+    const baseVal = c1.digit * 10 + c2.digit;
+    const totalOhms = baseVal * c3.mult;
+    const formatted = formatOhms(totalOhms);
+
+    document.getElementById('step1-text').textContent =
+      `${c1.name}=${c1.digit}，${c2.name}=${c2.digit} → 組合成「${baseVal}」`;
+    document.getElementById('step2-text').textContent =
+      `${c3.name}=${c3.multLabel} → ${baseVal} × ${c3.mult.toLocaleString()} = ${totalOhms.toLocaleString()} Ω（${formatted}）`;
+    document.getElementById('step3-text').textContent =
+      `${c4.name}=${c4.tol} → 誤差範圍為 ${c4.tol}`;
+    document.getElementById('calc-final-val').textContent = `${formatted} ${c4.tol}`;
+  }
+
+  [selB1, selB2, selB3, selB4].forEach(s => s.addEventListener('change', updateCalc));
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [d1, d2, m, t] = btn.dataset.p.split(',');
+      selB1.value = COLORS.find(c => c.digit === Number(d1)).key;
+      selB2.value = COLORS.find(c => c.digit === Number(d2)).key;
+      selB3.value = COLORS.find(c => c.digit === Number(m)).key;
+      selB4.value = t;
+      updateCalc();
+    });
+  });
+  updateCalc();
+
+  // ====== 5. Tab 4 隨機 3 題測驗 ======
+  const STANDARD_POOL = [
+    [1, 0, 1], [2, 2, 1], [3, 3, 1], [4, 7, 1],
+    [1, 0, 2], [2, 2, 2], [4, 7, 2], [1, 0, 3],
+    [2, 2, 3], [4, 7, 3], [1, 0, 4], [1, 0, 5]
+  ];
+
+  let quizItems = [];
+  let userChoices = {};
+  let quizGraded = false;
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function generateQuiz() {
+    quizGraded = false;
+    userChoices = {};
+    document.getElementById('quiz-score').textContent = '尚未批改';
+
+    const picked = shuffle(STANDARD_POOL).slice(0, 3);
+    quizItems = picked.map(([d1, d2, multIdx]) => {
+      const c1 = COLORS.find(c => c.digit === d1);
+      const c2 = COLORS.find(c => c.digit === d2);
+      const c3 = COLORS.find(c => c.digit === multIdx);
+      const c4 = Math.random() < 0.75 ? byKey['gold'] : byKey['silver'];
+
+      const base = d1 * 10 + d2;
+      const ohms = base * c3.mult;
+      const correctStr = `${formatOhms(ohms)} ${c4.tol}`;
+
+      // 產生合理誘答選項
+      const distractors = new Set();
+      distractors.add(`${formatOhms(ohms * 10)} ${c4.tol}`);
+      distractors.add(`${formatOhms(Math.max(10, ohms / 10))} ${c4.tol}`);
+      distractors.add(`${formatOhms(ohms)} ${c4.key === 'gold' ? '±10%' : '±5%'}`);
+      if (d1 !== d2) {
+        distractors.add(`${formatOhms((d2 * 10 + d1) * c3.mult)} ${c4.tol}`);
+      }
+      distractors.delete(correctStr);
+
+      const opts = shuffle([correctStr, ...Array.from(distractors).slice(0, 3)]);
+      return {
+        c1, c2, c3, c4, base, ohms,
+        correctStr,
+        opts,
+        exp: `${c1.name}(${c1.digit}) ${c2.name}(${c2.digit}) ${c3.name}(${c3.multLabel}) ${c4.name}(${c4.tol}) → ${base} × ${c3.mult.toLocaleString()} = ${ohms.toLocaleString()} Ω = ${correctStr}`
+      };
+    });
+
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    const list = document.getElementById('quiz-list');
+    list.innerHTML = '';
+
+    quizItems.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.innerHTML = `
+        <div class="q-head">
+          <span class="q-title">第 ${idx + 1} 題</span>
+          <span class="badge">四環電阻判讀</span>
+        </div>
+        <div class="svg-box">${createResistorSVG([item.c1.hex, item.c2.hex, item.c3.hex, item.c4.hex], 'tan', false)}</div>
+      `;
+
+      const optGrid = document.createElement('div');
+      optGrid.className = 'opt-grid';
+
+      item.opts.forEach((optText, oIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+        if (userChoices[idx] === optText) btn.classList.add('selected');
+
+        btn.addEventListener('click', () => {
+          if (quizGraded) return;
+          userChoices[idx] = optText;
+          optGrid.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+        optGrid.appendChild(btn);
+      });
+
+      const expBox = document.createElement('div');
+      expBox.className = 'explain-box';
+      expBox.id = `exp-${idx}`;
+
+      card.appendChild(optGrid);
+      card.appendChild(expBox);
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById('btn-submit-quiz').addEventListener('click', () => {
+    if (quizGraded) return;
+    quizGraded = true;
+    let correctCount = 0;
+
+    quizItems.forEach((item, idx) => {
+      const chosen = userChoices[idx];
+      const card = document.querySelectorAll('.q-card')[idx];
+      const btns = card.querySelectorAll('.opt-btn');
+      const exp = document.getElementById(`exp-${idx}`);
+
+      btns.forEach(btn => {
+        btn.disabled = true;
+        const text = btn.textContent.slice(3);
+        btn.classList.remove('selected');
+        if (text === item.correctStr) btn.classList.add('correct');
+        else if (text === chosen && chosen !== item.correctStr) btn.classList.add('wrong');
+      });
+
+      if (chosen === item.correctStr) {
+        correctCount++;
+        exp.className = 'explain-box show ok';
+        exp.textContent = `✅ 答對了！解析：${item.exp}`;
+      } else {
+        exp.className = 'explain-box show err';
+        exp.textContent = `❌ ${chosen ? '答錯囉！' : '未作答！'}正確答案是 ${item.correctStr}。解析：${item.exp}`;
+      }
+    });
+
+    document.getElementById('quiz-score').textContent = `${correctCount} / 3 答對！`;
+  });
+
+  document.getElementById('btn-new-quiz').addEventListener('click', generateQuiz);
+  generateQuiz();
+</script>
+</body>
+</html>
